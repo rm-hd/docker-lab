@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api:
+    image: 669169216773.dkr.ecr.us-east-1.amazonaws.com/docker-app:v1
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: MyS3cur3P@ss
+      DB_NAME: docker_lab
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: MyS3cur3P@ss
+      MYSQL_DATABASE: docker_lab
+    volumes:
+      - db_data:/var/lib/mysql
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+volumes:
+  db_data:
